@@ -8,7 +8,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "check": "tsc --noEmit",
-    "test": "tsc --noEmit && node --test tests"
+    "test": "tsc --noEmit && node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "cors": "^2.8.5",
