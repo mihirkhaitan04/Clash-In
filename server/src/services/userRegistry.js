@@ -86,12 +86,23 @@ ON CONFLICT (tag) DO UPDATE SET
   END,
   total_trophy_gain = EXCLUDED.current_trophies - users.initial_trophies,
   current_trophies = EXCLUDED.current_trophies,
-  best_trophies = GREATEST(users.best_trophies, EXCLUDED.best_trophies),
+  best_trophies = GREATEST(users.best_trophies, EXCLUDED.best_trophies, EXCLUDED.current_trophies),
   current_rank = EXCLUDED.current_rank,
   current_clan = EXCLUDED.current_clan,
   sync_count = users.sync_count + 1
 RETURNING *;
 `;
+
+/**
+ * Safely coerces unknown numeric inputs to an integer for PostgreSQL INTEGER columns.
+ * @param {unknown} value
+ * @param {number} [fallback]
+ * @returns {number}
+ */
+function toSafeInt(value, fallback = 0) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.trunc(num) : fallback;
+}
 
 /**
  * Generates a short readable persistent user ID (`usr_...`).
@@ -149,6 +160,8 @@ class UserRegistry {
         })
       : null;
     this.schemaReady = false;
+    /** @type {Promise<void> | null} */
+    this.initPromise = null;
   }
 
   /**
@@ -156,10 +169,18 @@ class UserRegistry {
    */
   async init() {
     if (this.pool) {
-      if (!this.schemaReady) {
-        await this.pool.query(CREATE_USERS_TABLE_SQL);
-        this.schemaReady = true;
+      if (this.schemaReady) return;
+      if (!this.initPromise) {
+        this.initPromise = this.pool
+          .query(CREATE_USERS_TABLE_SQL)
+          .then(() => {
+            this.schemaReady = true;
+          })
+          .finally(() => {
+            this.initPromise = null;
+          });
       }
+      await this.initPromise;
       return;
     }
 
@@ -180,8 +201,8 @@ class UserRegistry {
     const tag = normalizePlayerTag(input.tag);
     const name = String(input.name || 'Unknown Player').trim();
     const platform = normalizePlatform(input.platform);
-    const trophies = Number(input.trophies || 0);
-    const bestTrophies = Number(input.bestTrophies ?? trophies);
+    const trophies = toSafeInt(input.trophies, 0);
+    const bestTrophies = toSafeInt(input.bestTrophies, trophies);
     const rank = String(input.rank || '').trim();
     const clan = String(input.clan || 'No Clan').trim();
     const nowIso = new Date().toISOString();

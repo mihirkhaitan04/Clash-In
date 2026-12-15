@@ -176,6 +176,7 @@ class ClashRoyaleService {
         Authorization: `Bearer ${this.config.crApiKey}`,
         Accept: 'application/json',
       },
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!response.ok) {
@@ -202,6 +203,9 @@ class ClashRoyaleService {
     }
 
     const payload = await response.json();
+    if (!payload.tag) {
+      payload.tag = normalizedTag;
+    }
     return normalizePlayerPayload(payload, false);
   }
 }

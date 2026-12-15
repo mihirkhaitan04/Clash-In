@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "server:dev": "npm --prefix server run dev",
-    "server:build": "npm --prefix server run build",
+    "server:check": "npm --prefix server run check",
     "server:test": "npm --prefix server test",
     "mobile:start": "npm --prefix mobile start",
     "mobile:test": "npm --prefix mobile test"

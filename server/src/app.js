@@ -29,6 +29,14 @@ function createApp(config, deps = {}) {
   app.use(cors({ origin: allowedOrigins }));
   app.use(express.json());
 
+  app.get('/', (_req, res) => {
+    res.json({
+      service: 'Clash-In API Proxy',
+      ok: true,
+      health: '/health',
+    });
+  });
+
   app.get('/health', (_req, res) => {
     res.json({
       ok: true,

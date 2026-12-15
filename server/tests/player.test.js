@@ -196,10 +196,24 @@ describe('Express HTTP API + Admin dashboard', () => {
       assert.ok(address && typeof address === 'object');
       const baseUrl = `http://127.0.0.1:${address.port}`;
 
+      const rootRes = await fetch(`${baseUrl}/`);
+      assert.equal(rootRes.status, 200);
+      const rootBody = await rootRes.json();
+      assert.equal(rootBody.ok, true);
+
       const healthRes = await fetch(`${baseUrl}/health`);
       assert.equal(healthRes.status, 200);
       const healthBody = await healthRes.json();
       assert.equal(healthBody.ok, true);
+
+      const regRes = await fetch(`${baseUrl}/api/register`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tag: '#REG1', name: 'OptInPlayer', trophies: 'not-a-number' }),
+      });
+      assert.equal(regRes.status, 200);
+      const regBody = await regRes.json();
+      assert.equal(regBody.user.currentTrophies, 0);
 
       const p1 = await fetch(`${baseUrl}/api/player/abc123?platform=android`);
       assert.equal(p1.status, 200);
@@ -219,7 +233,7 @@ describe('Express HTTP API + Admin dashboard', () => {
       });
       assert.equal(authAdmin.status, 200);
       const adminJson = await authAdmin.json();
-      assert.equal(adminJson.totalUsers, 1);
+      assert.equal(adminJson.totalUsers, 2);
       assert.equal(adminJson.users[0].name, 'FounderKing');
       assert.equal(adminJson.users[0].lastTrophyDelta, 32);
       assert.equal(adminJson.users[0].syncCount, 2);
