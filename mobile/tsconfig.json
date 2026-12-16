@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["index.js", "app.config.js", "src/**/*.js", "modules/**/*.js", "tests/**/*.js"]
+  "include": ["index.js", "app.config.js", "plugins/**/*.js", "src/**/*.js", "modules/**/*.js", "tests/**/*.js"]
 }
