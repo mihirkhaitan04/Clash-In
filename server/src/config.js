@@ -1,6 +1,19 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const dotenv = require('dotenv');
 
-dotenv.config();
+const envCandidates = [
+  path.join(__dirname, '..', '.env'),
+  path.join(__dirname, '..', '.env.local'),
+  path.join(__dirname, '..', '..', '.env'),
+  path.join(__dirname, '..', '..', '.env.local'),
+];
+
+for (const envPath of envCandidates) {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath });
+  }
+}
 
 /**
  * @typedef {Object} ServerConfig
