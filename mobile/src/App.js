@@ -156,9 +156,15 @@ export default function App() {
       }
     })();
 
-    const sub = Linking.addEventListener('url', ({ url }) => {
+    const sub = Linking.addEventListener('url', async ({ url }) => {
       if (url && url.includes('sync')) {
-        runSync({ openLinkedIn: true, forceCopy: true });
+        const [latestConfig, latestSnapshot] = await Promise.all([loadConfig(), loadSnapshot()]);
+        await runSync({
+          openLinkedIn: true,
+          forceCopy: true,
+          activeConfig: latestConfig,
+          activeSnapshot: latestSnapshot,
+        });
       }
     });
 
@@ -175,7 +181,11 @@ export default function App() {
         delta: 0,
       };
     }
-    return renderExperienceTemplate(config.template, snapshot.stats, null);
+    const previousForDelta =
+      snapshot.delta !== 0
+        ? { ...snapshot.stats, trophies: snapshot.stats.trophies - snapshot.delta }
+        : null;
+    return renderExperienceTemplate(config.template, snapshot.stats, previousForDelta);
   }, [config.template, snapshot]);
 
   const handleSaveSettings = async () => {

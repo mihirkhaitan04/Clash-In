@@ -37,7 +37,8 @@ object StatsSyncWorker {
     val rawProxyUrl = store.getProxyUrl()
     if (rawTag.isEmpty() || rawProxyUrl.isEmpty()) return
 
-    val normalizedTag = if (rawTag.startsWith("#")) rawTag.uppercase() else "#${rawTag.uppercase()}"
+    val cleanedTag = rawTag.trim().replace(" ", "").uppercase()
+    val normalizedTag = if (cleanedTag.startsWith("#")) cleanedTag else "#$cleanedTag"
     val baseUrl = if (rawProxyUrl.startsWith("http://") || rawProxyUrl.startsWith("https://")) {
       rawProxyUrl
     } else {
@@ -127,8 +128,14 @@ object StatsSyncWorker {
     val title = "Clash Royale closed ($deltaLabel Trophies • ${stats.trophies})"
     val body = "Tap once to copy Experience & open LinkedIn"
 
+    val smallIcon = if (context.applicationInfo.icon != 0) {
+      context.applicationInfo.icon
+    } else {
+      android.R.drawable.ic_popup_sync
+    }
+
     val notification = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
-      .setSmallIcon(context.applicationInfo.icon)
+      .setSmallIcon(smallIcon)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText("$body\n\n$formattedText"))

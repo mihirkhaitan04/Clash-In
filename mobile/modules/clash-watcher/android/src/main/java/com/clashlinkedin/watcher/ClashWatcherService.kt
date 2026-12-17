@@ -25,9 +25,13 @@ class ClashWatcherService : Service() {
   private val pollRunnable = object : Runnable {
     override fun run() {
       try {
-        checkUsageEvents()
+        if (isRunning) {
+          checkUsageEvents()
+        }
       } finally {
-        handler.postDelayed(this, POLL_INTERVAL_MS)
+        if (isRunning) {
+          handler.postDelayed(this, POLL_INTERVAL_MS)
+        }
       }
     }
   }
@@ -66,8 +70,14 @@ class ClashWatcherService : Service() {
       manager.createNotificationChannel(channel)
     }
 
+    val smallIcon = if (applicationInfo.icon != 0) {
+      applicationInfo.icon
+    } else {
+      android.R.drawable.ic_popup_sync
+    }
+
     val notification: Notification = NotificationCompat.Builder(this, STATUS_CHANNEL_ID)
-      .setSmallIcon(applicationInfo.icon)
+      .setSmallIcon(smallIcon)
       .setContentTitle("Clash-In Auto-Watch active")
       .setContentText("Waiting for Clash Royale session to finish")
       .setOngoing(true)
