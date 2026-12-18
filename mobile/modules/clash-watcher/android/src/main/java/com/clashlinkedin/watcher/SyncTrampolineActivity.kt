@@ -42,8 +42,19 @@ class SyncTrampolineActivity : Activity() {
     }
 
     try {
-      val openIntent = Intent(Intent.ACTION_VIEW, Uri.parse(linkedinUrl)).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      val openIntent = if (store.isOpenInAppEditor()) {
+        Intent(Intent.ACTION_VIEW, Uri.parse("clashconnector://editor")).apply {
+          setPackage(packageName)
+          addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+              Intent.FLAG_ACTIVITY_SINGLE_TOP or
+              Intent.FLAG_ACTIVITY_CLEAR_TOP
+          )
+        }
+      } else {
+        Intent(Intent.ACTION_VIEW, Uri.parse(linkedinUrl)).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
       }
       startActivity(openIntent)
     } catch (_: Exception) {

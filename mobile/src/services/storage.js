@@ -16,6 +16,7 @@ export function getDefaultConfig() {
     proxyUrl: extra.defaultProxyUrl || 'https://clash-linkedin.vercel.app',
     proxyAccessKey: '',
     linkedinUrl: DEFAULT_LINKEDIN_EXPERIENCE_URL,
+    openInAppEditor: true,
     template: TEMPLATE_PRESETS[0].template,
     autoWatchEnabled: false,
     cooldownSeconds: 20,

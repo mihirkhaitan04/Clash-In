@@ -123,6 +123,7 @@ class PrefsStore(context: Context) {
       putString("proxyUrl", obj.optString("proxyUrl", ""))
       putString("proxyAccessKey", obj.optString("proxyAccessKey", ""))
       putString("linkedinUrl", obj.optString("linkedinUrl", ""))
+      putBoolean("openInAppEditor", obj.optBoolean("openInAppEditor", true))
       putString("template", obj.optString("template", ""))
       putBoolean("autoWatchEnabled", obj.optBoolean("autoWatchEnabled", false))
       putInt("cooldownSeconds", obj.optInt("cooldownSeconds", 20))
@@ -139,6 +140,7 @@ class PrefsStore(context: Context) {
   fun getProxyUrl(): String = prefs.getString("proxyUrl", "").orEmpty().trim().trimEnd('/')
   fun getProxyAccessKey(): String = prefs.getString("proxyAccessKey", "").orEmpty().trim()
   fun getLinkedInUrl(): String = TemplateFormatter.sanitizeLinkedInUrl(prefs.getString("linkedinUrl", ""))
+  fun isOpenInAppEditor(): Boolean = prefs.getBoolean("openInAppEditor", true)
   fun getTemplate(): String = prefs.getString("template", "").orEmpty()
   fun isAutoWatchEnabled(): Boolean = prefs.getBoolean("autoWatchEnabled", false)
   fun setAutoWatchEnabled(enabled: Boolean) {

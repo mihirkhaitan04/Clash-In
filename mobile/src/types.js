@@ -22,6 +22,7 @@
  * @property {string} proxyUrl
  * @property {string} proxyAccessKey
  * @property {string} linkedinUrl
+ * @property {boolean} openInAppEditor
  * @property {string} template
  * @property {boolean} autoWatchEnabled
  * @property {number} cooldownSeconds

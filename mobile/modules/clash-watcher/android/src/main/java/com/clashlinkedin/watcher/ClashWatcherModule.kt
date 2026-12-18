@@ -143,6 +143,16 @@ class ClashWatcherModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  @ReactMethod
+  fun getPendingSync(promise: Promise) {
+    val store = PrefsStore(reactContext)
+    val map = Arguments.createMap().apply {
+      putString("text", store.getPendingSyncText())
+      putString("linkedinUrl", store.getPendingLinkedinUrl())
+    }
+    promise.resolve(map)
+  }
+
   private fun hasUsageAccess(): Boolean {
     val appOps = reactContext.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
     val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

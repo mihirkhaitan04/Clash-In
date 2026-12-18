@@ -10,10 +10,12 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { LinkedInEditorModal } from './components/LinkedInEditorModal';
 import { LinkedInPreviewCard } from './components/LinkedInPreviewCard';
 import { SetupChecklist } from './components/SetupChecklist';
 import { checkProxyHealth, fetchPlayerStats, normalizeTagInput } from './services/api';
@@ -26,6 +28,7 @@ import {
   TEMPLATE_VARIABLES,
 } from './services/template';
 import {
+  getPendingNativeSync,
   getWatcherStatus,
   openBatterySettings,
   openUsageAccessSettings,
@@ -59,6 +62,11 @@ export default function App() {
   const [serverMode, setServerMode] = useState('Not checked');
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState('Enter your Clash Royale tag to begin.');
+  const [editorState, setEditorState] = useState({
+    visible: false,
+    url: '',
+    text: '',
+  });
 
   const refreshWatcherStatus = useCallback(async () => {
     const status = await getWatcherStatus();
@@ -107,8 +115,13 @@ export default function App() {
 
         if (openLinkedIn) {
           const targetUrl = buildLinkedInTargetUrl(updatedConfig.linkedinUrl);
-          await Linking.openURL(targetUrl);
-          setStatusMessage('Copied formatted Experience to clipboard and opened LinkedIn!');
+          if (updatedConfig.openInAppEditor) {
+            setEditorState({ visible: true, url: targetUrl, text });
+            setStatusMessage('Copied stats! Paste into your LinkedIn Experience below.');
+          } else {
+            await Linking.openURL(targetUrl);
+            setStatusMessage('Copied formatted Experience to clipboard and opened LinkedIn!');
+          }
         } else {
           setStatusMessage(
             changed
@@ -126,6 +139,22 @@ export default function App() {
     },
     [config, snapshot],
   );
+
+  const openEditorFromNotification = useCallback(async (activeConfig, activeSnapshot) => {
+    const pending = await getPendingNativeSync();
+    const text =
+      (pending && pending.text) ||
+      (activeSnapshot ? activeSnapshot.formattedText : '') ||
+      activeConfig.template;
+    const targetUrl = buildLinkedInTargetUrl(
+      (pending && pending.linkedinUrl) || activeConfig.linkedinUrl,
+    );
+    if (text) {
+      await Clipboard.setStringAsync(text);
+    }
+    setEditorState({ visible: true, url: targetUrl, text });
+    setStatusMessage('Opened LinkedIn Experience Editor with copied stats!');
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -146,19 +175,26 @@ export default function App() {
       }
 
       const initialUrl = await Linking.getInitialURL();
-      if (initialUrl && initialUrl.includes('sync') && mounted) {
-        await runSync({
-          openLinkedIn: true,
-          forceCopy: true,
-          activeConfig: savedConfig,
-          activeSnapshot: savedSnapshot,
-        });
+      if (initialUrl && mounted) {
+        if (initialUrl.includes('editor')) {
+          await openEditorFromNotification(savedConfig, savedSnapshot);
+        } else if (initialUrl.includes('sync')) {
+          await runSync({
+            openLinkedIn: true,
+            forceCopy: true,
+            activeConfig: savedConfig,
+            activeSnapshot: savedSnapshot,
+          });
+        }
       }
     })();
 
     const sub = Linking.addEventListener('url', async ({ url }) => {
-      if (url && url.includes('sync')) {
-        const [latestConfig, latestSnapshot] = await Promise.all([loadConfig(), loadSnapshot()]);
+      if (!url) return;
+      const [latestConfig, latestSnapshot] = await Promise.all([loadConfig(), loadSnapshot()]);
+      if (url.includes('editor')) {
+        await openEditorFromNotification(latestConfig, latestSnapshot);
+      } else if (url.includes('sync')) {
         await runSync({
           openLinkedIn: true,
           forceCopy: true,
@@ -279,6 +315,19 @@ export default function App() {
             keyboardType="url"
           />
 
+          <View style={styles.toggleRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.toggleLabel}>Open LinkedIn inside Clash-In</Text>
+              <Text style={styles.toggleHint}>
+                Recommended: loads /edit/forms/ directly without the LinkedIn app dropping the page.
+              </Text>
+            </View>
+            <Switch
+              value={config.openInAppEditor}
+              onValueChange={(val) => setConfig((prev) => ({ ...prev, openInAppEditor: val }))}
+            />
+          </View>
+
           <Pressable style={styles.secondaryBtn} onPress={handleSaveSettings}>
             <Text style={styles.secondaryBtnText}>Save & Test Connection</Text>
           </Pressable>
@@ -372,6 +421,13 @@ export default function App() {
           <Text style={styles.ghostBtnText}>Fetch & Copy Only (Stay Here)</Text>
         </Pressable>
       </ScrollView>
+
+      <LinkedInEditorModal
+        visible={editorState.visible}
+        url={editorState.url}
+        formattedText={editorState.text}
+        onClose={() => setEditorState((prev) => ({ ...prev, visible: false }))}
+      />
     </SafeAreaView>
   );
 }
@@ -483,6 +539,22 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 10,
     alignItems: 'center',
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 12,
+  },
+  toggleLabel: {
+    color: '#e2e8f0',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  toggleHint: {
+    color: '#94a3b8',
+    fontSize: 11,
+    marginTop: 2,
   },
   secondaryBtnText: {
     color: '#93c5fd',

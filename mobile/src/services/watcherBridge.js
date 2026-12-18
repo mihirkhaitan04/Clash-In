@@ -88,3 +88,13 @@ export async function openBatterySettings() {
   if (!mod || typeof mod.openBatteryOptimizationSettings !== 'function') return false;
   return mod.openBatteryOptimizationSettings();
 }
+
+/**
+ * Reads any pending sync payload created by the Kotlin background worker.
+ * @returns {Promise<{ text: string, linkedinUrl: string } | null>}
+ */
+export async function getPendingNativeSync() {
+  const mod = getNativeModule();
+  if (!mod || typeof mod.getPendingSync !== 'function') return null;
+  return mod.getPendingSync();
+}
