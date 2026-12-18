@@ -41,6 +41,17 @@ describe('format helpers', () => {
     assert.equal(formatClanRole('coLeader'), 'Co-Leader');
     assert.equal(formatClanRole(null), 'Free Agent');
   });
+
+  it('strips accidental surrounding quotes in loadConfig', () => {
+    const cfg = loadConfig({
+      ADMIN_KEY: "'my-secret'",
+      DATABASE_URL: '"postgres://user:pass@host/db"',
+      CR_API_BASE_URL: 'https://proxy.royaleapi.dev/v1/',
+    });
+    assert.equal(cfg.adminKey, 'my-secret');
+    assert.equal(cfg.databaseUrl, 'postgres://user:pass@host/db');
+    assert.equal(cfg.crApiBaseUrl, 'https://proxy.royaleapi.dev/v1');
+  });
 });
 
 describe('ClashRoyaleService', () => {

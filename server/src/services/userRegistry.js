@@ -149,7 +149,10 @@ class UserRegistry {
    */
   constructor({ databaseUrl = '', jsonFilePath = '' } = {}) {
     this.databaseUrl = databaseUrl.trim();
-    this.jsonFilePath = jsonFilePath || path.join(__dirname, '..', '..', 'data', 'users.json');
+    const defaultJsonPath = process.env.VERCEL
+      ? path.join('/tmp', 'clash-in-users.json')
+      : path.join(__dirname, '..', '..', 'data', 'users.json');
+    this.jsonFilePath = jsonFilePath || defaultJsonPath;
     /** @type {Pool | null} */
     this.pool = this.databaseUrl
       ? new Pool({

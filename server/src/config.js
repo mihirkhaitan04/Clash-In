@@ -29,6 +29,15 @@ for (const envPath of envCandidates) {
  */
 
 /**
+ * Trims whitespace and accidental surrounding quotes from pasted env values.
+ * @param {string | undefined} raw
+ * @returns {string}
+ */
+function cleanEnvValue(raw) {
+  return (raw || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
+/**
  * Reads and normalizes server environment variables with safe defaults.
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {ServerConfig}
@@ -36,16 +45,19 @@ for (const envPath of envCandidates) {
 function loadConfig(env = process.env) {
   const parsedPort = Number(env.PORT || 3001);
   const parsedCacheSeconds = Number(env.CACHE_TTL_SECONDS || 20);
-  const crApiKey = (env.CR_API_KEY || '').trim();
+  const crApiKey = cleanEnvValue(env.CR_API_KEY);
 
   return {
     port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3001,
     crApiKey,
-    crApiBaseUrl: (env.CR_API_BASE_URL || 'https://api.clashroyale.com/v1').replace(/\/+$/, ''),
-    databaseUrl: (env.DATABASE_URL || '').trim(),
-    adminKey: (env.ADMIN_KEY || '').trim(),
-    proxyAccessKey: (env.PROXY_ACCESS_KEY || '').trim(),
-    corsOrigin: (env.CORS_ORIGIN || '*').trim(),
+    crApiBaseUrl: (cleanEnvValue(env.CR_API_BASE_URL) || 'https://api.clashroyale.com/v1').replace(
+      /\/+$/,
+      '',
+    ),
+    databaseUrl: cleanEnvValue(env.DATABASE_URL),
+    adminKey: cleanEnvValue(env.ADMIN_KEY),
+    proxyAccessKey: cleanEnvValue(env.PROXY_ACCESS_KEY),
+    corsOrigin: cleanEnvValue(env.CORS_ORIGIN) || '*',
     cacheTtlMs:
       Number.isFinite(parsedCacheSeconds) && parsedCacheSeconds >= 0
         ? parsedCacheSeconds * 1000
