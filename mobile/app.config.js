@@ -10,6 +10,7 @@ module.exports = {
   expo: {
     name: 'Clash-In',
     slug: 'clash-in',
+    owner: 'miketarian',
     version: '1.0.0',
     orientation: 'portrait',
     scheme: 'clashconnector',
@@ -29,6 +30,9 @@ module.exports = {
     },
     extra: {
       defaultProxyUrl: process.env.EXPO_PUBLIC_PROXY_URL || 'https://clash-linkedin.vercel.app',
+      eas: {
+        projectId: '6049117f-415b-4dc3-96be-a8177d4d93ae',
+      },
     },
     plugins,
   },
