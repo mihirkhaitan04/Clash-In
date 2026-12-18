@@ -13,7 +13,7 @@ export function getDefaultConfig() {
   const extra = (Constants.expoConfig && Constants.expoConfig.extra) || {};
   return {
     playerTag: '#DEMO123',
-    proxyUrl: extra.defaultProxyUrl || 'http://10.0.2.2:3001',
+    proxyUrl: extra.defaultProxyUrl || 'https://clash-linkedin.vercel.app',
     proxyAccessKey: '',
     linkedinUrl: DEFAULT_LINKEDIN_EXPERIENCE_URL,
     template: TEMPLATE_PRESETS[0].template,

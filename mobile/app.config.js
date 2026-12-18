@@ -28,7 +28,7 @@ module.exports = {
       },
     },
     extra: {
-      defaultProxyUrl: process.env.EXPO_PUBLIC_PROXY_URL || 'http://10.0.2.2:3001',
+      defaultProxyUrl: process.env.EXPO_PUBLIC_PROXY_URL || 'https://clash-linkedin.vercel.app',
     },
     plugins,
   },
