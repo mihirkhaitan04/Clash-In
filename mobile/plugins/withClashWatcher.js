@@ -3,6 +3,7 @@ const path = require('node:path');
 const {
   withAndroidManifest,
   withDangerousMod,
+  withGradleProperties,
   withMainApplication,
 } = require('expo/config-plugins');
 
@@ -66,10 +67,32 @@ function upsertComponent(application, key, item) {
 }
 
 /**
+ * Upserts a property key/value inside Expo's `gradle.properties` mod array.
+ * @param {Array<{ type: string, key?: string, value?: string }>} props
+ * @param {string} key
+ * @param {string} value
+ */
+function setGradleProperty(props, key, value) {
+  const existing = props.find((item) => item.type === 'property' && item.key === key);
+  if (existing) {
+    existing.value = value;
+  } else {
+    props.push({ type: 'property', key, value });
+  }
+}
+
+/**
  * Expo Config Plugin that wires the Clash-In Kotlin background watcher into Android builds.
  * @param {import('expo/config').ExpoConfig} config
  */
 function withClashWatcher(config) {
+  config = withGradleProperties(config, (mod) => {
+    // Target modern 64-bit phones (arm64-v8a) and enable R8 + resource shrinking to cut APK size.
+    setGradleProperty(mod.modResults, 'reactNativeArchitectures', 'arm64-v8a');
+    setGradleProperty(mod.modResults, 'android.enableMinifyInReleaseBuilds', 'true');
+    setGradleProperty(mod.modResults, 'android.enableShrinkResourcesInReleaseBuilds', 'true');
+    return mod;
+  });
   config = withAndroidManifest(config, (mod) => {
     const manifest = mod.modResults.manifest;
     if (!manifest.$) {
@@ -186,6 +209,17 @@ function withClashWatcher(config) {
       const ktFiles = fs.readdirSync(SOURCE_KOTLIN_DIR).filter((f) => f.endsWith('.kt'));
       for (const file of ktFiles) {
         fs.copyFileSync(path.join(SOURCE_KOTLIN_DIR, file), path.join(targetDir, file));
+      }
+
+      // Keep ClashWatcher Kotlin classes intact when R8/ProGuard minifies release builds.
+      const proguardPath = path.join(mod.modRequest.platformProjectRoot, 'app', 'proguard-rules.pro');
+      const keepRule = '-keep class com.clashlinkedin.watcher.** { *; }';
+      const currentProguard = fs.existsSync(proguardPath)
+        ? fs.readFileSync(proguardPath, 'utf8')
+        : '';
+      if (!currentProguard.includes(keepRule)) {
+        const prefix = currentProguard && !currentProguard.endsWith('\n') ? '\n' : '';
+        fs.writeFileSync(proguardPath, `${currentProguard}${prefix}${keepRule}\n`, 'utf8');
       }
       return mod;
     },

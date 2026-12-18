@@ -15,9 +15,21 @@ describe('withClashWatcher Expo config plugin', () => {
     );
 
     assert.ok(config.mods && config.mods.android);
+    assert.equal(typeof config.mods.android.gradleProperties, 'function');
     assert.equal(typeof config.mods.android.manifest, 'function');
     assert.equal(typeof config.mods.android.mainApplication, 'function');
     assert.equal(typeof config.mods.android.dangerous, 'function');
+
+    const gradleOut = await config.mods.android.gradleProperties({
+      modRequest: {},
+      modResults: [{ type: 'property', key: 'reactNativeArchitectures', value: 'armeabi-v7a,arm64-v8a,x86,x86_64' }],
+    });
+    const gradleMap = Object.fromEntries(
+      gradleOut.modResults.filter((x) => x.type === 'property').map((x) => [x.key, x.value]),
+    );
+    assert.equal(gradleMap.reactNativeArchitectures, 'arm64-v8a');
+    assert.equal(gradleMap['android.enableMinifyInReleaseBuilds'], 'true');
+    assert.equal(gradleMap['android.enableShrinkResourcesInReleaseBuilds'], 'true');
 
     const manifestOut = await config.mods.android.manifest({
       modRequest: {},
